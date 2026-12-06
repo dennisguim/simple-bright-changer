@@ -34,5 +34,5 @@ On Wayland, log out and log back in if GNOME Shell does not pick it up right awa
 If you change the code and want to rebuild the package:
 
 ```bash
-gnome-extensions pack --force ./simple-bright-changer@dennisguim -o .
+gnome-extensions pack --force --extra-source=brightness.js ./simple-bright-changer@dennisguim -o .
 ```

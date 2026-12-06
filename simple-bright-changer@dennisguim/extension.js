@@ -13,10 +13,11 @@ const SCROLL_STEP = 5;
 
 const BrightnessPanelButton = GObject.registerClass(
 class BrightnessPanelButton extends PanelMenu.Button {
-    _init(controller) {
+    _init(controller, onBrightnessChanged) {
         super._init(0.0, 'Simple Bright Changer');
 
         this._controller = controller;
+        this._onBrightnessChanged = onBrightnessChanged;
         this._syncing = false;
 
         this._icon = new St.Icon({
@@ -41,7 +42,7 @@ class BrightnessPanelButton extends PanelMenu.Button {
                 return;
 
             const percent = Math.round(this._slider.value * 100);
-            this._controller.setBrightness(percent);
+            this._applyBrightness(percent, false);
         });
 
         this._scrollId = this.connect('scroll-event', (_actor, event) => {
@@ -69,13 +70,25 @@ class BrightnessPanelButton extends PanelMenu.Button {
             return Clutter.EVENT_PROPAGATE;
 
         const next = Math.max(0, Math.min(100, this._controller.getBrightness() + delta));
-        this._controller.setBrightness(next);
-
-        this._syncing = true;
-        this._slider.value = next / 100;
-        this._syncing = false;
+        this._applyBrightness(next, true);
 
         return Clutter.EVENT_STOP;
+    }
+
+    _applyBrightness(percent, syncSlider) {
+        if (percent === this._controller.getBrightness())
+            return;
+
+        this._controller.setBrightness(percent);
+        if (syncSlider)
+            this.syncBrightness(percent);
+        this._onBrightnessChanged?.(percent);
+    }
+
+    syncBrightness(percent) {
+        this._syncing = true;
+        this._slider.value = percent / 100;
+        this._syncing = false;
     }
 
     destroy() {
@@ -93,13 +106,33 @@ class BrightnessPanelButton extends PanelMenu.Button {
 
 export default class SimpleBrightChangerExtension extends Extension {
     enable() {
-        this._controller = new SoftwareBrightnessController();
-        this._indicator = new BrightnessPanelButton(this._controller);
+        this._settings = this.getSettings();
+        const savedBrightness = this._settings.get_int('brightness');
+
+        this._controller = new SoftwareBrightnessController(savedBrightness);
+        this._indicator = new BrightnessPanelButton(
+            this._controller,
+            percent => this._settings.set_int('brightness', percent)
+        );
 
         Main.panel.addToStatusArea(this.uuid, this._indicator);
+
+        this._settingsChangedId = this._settings.connect('changed::brightness', () => {
+            const updated = this._settings.get_int('brightness');
+            if (updated !== this._controller.getBrightness()) {
+                this._controller.setBrightness(updated);
+                this._indicator.syncBrightness(updated);
+            }
+        });
     }
 
     disable() {
+        if (this._settingsChangedId && this._settings) {
+            this._settings.disconnect(this._settingsChangedId);
+            this._settingsChangedId = null;
+        }
+        this._settings = null;
+
         if (this._indicator) {
             this._indicator.destroy();
             this._indicator = null;

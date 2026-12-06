@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.simple-bright-changer" path="/org/gnome/shell/extensions/simple-bright-changer/">
+    <key name="brightness" type="i">
+      <range min="0" max="100"/>
+      <default>100</default>
+      <summary>Software brightness percentage</summary>
+      <description>Saved software brightness level from 0 to 100.</description>
+    </key>
+  </schema>
+</schemalist>

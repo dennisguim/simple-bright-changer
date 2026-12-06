@@ -1,0 +1,1 @@
+Software brightness control for monitors that do not support DDC/CI or hardware backlight adjustments (like VGA displays). Brings KDE-style software dimming to GNOME via a top panel slider and scroll wheel, with no ddcutil or i2c setup needed.

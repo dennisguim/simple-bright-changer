@@ -2,6 +2,7 @@
     "name": "Simple Bright Changer",
     "description": "Software brightness control for external monitors in Quick Settings.",
     "uuid": "simple-bright-changer@dennisguim",
+    "settings-schema": "org.gnome.shell.extensions.simple-bright-changer",
     "shell-version": [
         "49",
         "50",
