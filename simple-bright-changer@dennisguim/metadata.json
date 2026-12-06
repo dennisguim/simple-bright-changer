@@ -1,0 +1,11 @@
+{
+    "name": "Simple Bright Changer",
+    "description": "Software brightness control for external monitors in Quick Settings.",
+    "uuid": "simple-bright-changer@dennisguim",
+    "shell-version": [
+        "49",
+        "50",
+        "51"
+    ],
+    "url": "https://github.com/dennisguim/simple-bright-changer"
+}
